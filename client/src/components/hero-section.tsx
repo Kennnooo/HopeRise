@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Heart, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function HeroSection() {
+  const queryClient = useQueryClient();
   const { data: quote, refetch, isLoading } = useQuery<{text: string, author: string}>({
     queryKey: ["/api/daily-quote"],
     staleTime: 1000 * 60 * 60, // 1 hour
@@ -17,7 +18,10 @@ export function HeroSection() {
     }
   };
 
-  const handleRefreshQuote = () => {
+  const handleRefreshQuote = async () => {
+    // Invalidate the cache to force a fresh fetch
+    await queryClient.invalidateQueries({ queryKey: ["/api/daily-quote"] });
+    // Then refetch
     refetch();
   };
 
