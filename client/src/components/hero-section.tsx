@@ -52,7 +52,8 @@ export function HeroSection() {
             {isLoading ? (
               <div className="animate-pulse">
                 <div className="h-8 bg-muted rounded mb-4"></div>
-                <div className="h-6 bg-muted rounded w-1/2 mx-auto"></div>
+                <div className="h-6 bg-muted rounded w-1/2 mx-auto mb-8"></div>
+                <div className="h-10 bg-muted rounded w-40 mx-auto"></div>
               </div>
             ) : (
               <>
@@ -60,21 +61,21 @@ export function HeroSection() {
                   "{quote?.text || 'The only way to do great work is to love what you do.'}"
                 </blockquote>
                 
-                <cite className="text-muted-foreground text-lg">
+                <cite className="text-muted-foreground text-lg mb-8 block">
                   — {quote?.author || 'Steve Jobs'}
                 </cite>
+                
+                <Button
+                  onClick={handleRefreshQuote}
+                  disabled={isLoading}
+                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-200"
+                  data-testid="refresh-quote"
+                >
+                  <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+                  New Inspiration
+                </Button>
               </>
             )}
-            
-            <Button
-              onClick={handleRefreshQuote}
-              disabled={isLoading}
-              className="mt-6 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-200"
-              data-testid="refresh-quote"
-            >
-              <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-              New Inspiration
-            </Button>
           </CardContent>
         </Card>
 
