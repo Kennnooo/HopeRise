@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function HeroSection() {
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const queryClient = useQueryClient();
   const { data: quote, refetch, isLoading } = useQuery<{text: string, author: string}>({
     queryKey: ["/api/daily-quote"],
@@ -19,10 +20,15 @@ export function HeroSection() {
   };
 
   const handleRefreshQuote = async () => {
-    // Invalidate the cache to force a fresh fetch
-    await queryClient.invalidateQueries({ queryKey: ["/api/daily-quote"] });
-    // Then refetch
-    refetch();
+    setIsRefreshing(true);
+    try {
+      // Invalidate the cache to force a fresh fetch
+      await queryClient.invalidateQueries({ queryKey: ["/api/daily-quote"] });
+      // Then refetch
+      await refetch();
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   return (
@@ -67,12 +73,12 @@ export function HeroSection() {
                 
                 <Button
                   onClick={handleRefreshQuote}
-                  disabled={isLoading}
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-200"
+                  disabled={isLoading || isRefreshing}
+                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none"
                   data-testid="refresh-quote"
                 >
-                  <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-                  New Inspiration
+                  <RefreshCw className={`w-4 h-4 mr-2 ${(isLoading || isRefreshing) ? 'animate-spin' : ''}`} />
+                  {isRefreshing ? 'Loading...' : 'New Inspiration'}
                 </Button>
               </>
             )}
